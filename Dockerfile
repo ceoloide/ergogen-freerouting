@@ -8,8 +8,9 @@ FROM ${FREEROUTING_SNAPSHOT_IMAGE} AS freerouting-snapshot
 FROM ghcr.io/inti-cmnb/kicad${KICAD_VERSION}_auto:${KICAD_BASE_TAG}
 
 ARG KICAD_VERSION=9
-ARG ERGOGEN_VERSION=snapshot
-ARG ERGOGEN_SNAPSHOT_URL=https://github.com/ceoloide/ergogen#568d7ae684ca914f8d200dd773b7fc26373a546e
+ARG ERGOGEN_VERSION=4.3.0
+# Only read when ERGOGEN_VERSION=snapshot
+ARG ERGOGEN_SNAPSHOT_URL=""
 ARG FREEROUTING_VERSION=2.6.0
 ARG FREEROUTING_SNAPSHOT_URL=""
 
@@ -37,6 +38,7 @@ RUN cd /tmp && \
 # Install Ergogen and clean npm cache. Snapshots are packed first: a global
 # install straight from git fails while npm prepares the git dependency.
 RUN if [ "${ERGOGEN_VERSION}" = "snapshot" ]; then \
+      : "${ERGOGEN_SNAPSHOT_URL:?is required for snapshot builds}" && \
       cd /tmp && \
       tarball="$(npm pack --silent "${ERGOGEN_SNAPSHOT_URL}" | tail -n 1)" && \
       npm install -g --no-fund --no-audit "/tmp/${tarball}" && \

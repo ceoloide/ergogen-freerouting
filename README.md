@@ -6,25 +6,20 @@ Prebuilt Docker images are available on [Docker Hub under ceoloide/ergogen-freer
 
 ## Image tags
 
-Versioned tags follow `k<KiCad>_e<Ergogen>_f<Freerouting>`. Ergogen
-development builds add the commit they were built from, e.g. `e4.3.0-568d7ae`
-is the head of the [`v4.3.0` branch of ceoloide/ergogen](https://github.com/ceoloide/ergogen/tree/v4.3.0)
-at commit `568d7ae`.
+Versioned tags follow `k<KiCad>_e<Ergogen>_f<Freerouting>`. Ergogen releases
+are installed from NPM.
 
 | Tag | KiCad | Ergogen | Freerouting |
 |---|---|---|---|
-| `k10_e4.2.1_f2.6.0` | 10.0.4 | 4.2.1 | 2.6.0 |
-| `k9_e4.2.1_f2.6.0` | 9.0.7 | 4.2.1 | 2.6.0 |
-| `k10_e4.3.0-568d7ae_f2.6.0` | 10.0.4 | 4.3.0 (`568d7ae`) | 2.6.0 |
-| `k9_e4.3.0-568d7ae_f2.6.0` | 9.0.7 | 4.3.0 (`568d7ae`) | 2.6.0 |
+| `k10_e4.3.0_f2.6.0` | 10.0.4 | 4.3.0 | 2.6.0 |
+| `k9_e4.3.0_f2.6.0` | 9.0.7 | 4.3.0 | 2.6.0 |
 
 Moving tags:
 
 | Tag | Points to |
 |---|---|
-| `stable` | `k10_e4.2.1_f2.6.0` (latest Ergogen release) |
-| `latest`, `k10_latest` | `k10_e4.3.0-568d7ae_f2.6.0` |
-| `k9_latest`, `dev` | `k9_e4.3.0-568d7ae_f2.6.0` |
+| `stable`, `latest`, `k10_latest` | `k10_e4.3.0_f2.6.0` |
+| `k9_latest`, `dev` | `k9_e4.3.0_f2.6.0` |
 
 All images include KiBot 1.9.1, Node.js 24 and Java 25. Older tags (Freerouting
 2.5.0 and earlier, and Freerouting snapshot builds) remain on Docker Hub but are
@@ -68,14 +63,16 @@ To build the images locally, you can use the `create_docker_image.sh` script. Th
 ./create_docker_image.sh --push
 ```
 
-For each KiCad version (9 and 10 by default) it builds two images, and applies
-the moving tags listed above:
+For each KiCad version (9 and 10 by default) it builds one
+`k<KiCad>_e<Ergogen>_f<Freerouting>` image from the Ergogen release, and applies
+the moving tags listed above.
 
-- `k<KiCad>_e<Ergogen stable>_f<Freerouting>`, e.g. `k10_e4.2.1_f2.6.0`
-- `k<KiCad>_e<Ergogen snapshot>-<commit>_f<Freerouting>`, e.g. `k10_e4.3.0-568d7ae_f2.6.0`
-
-The Ergogen snapshot URL may point at a branch: the script resolves it to the
-branch's current head commit, installs that commit, and puts it in the tag.
+To also build an Ergogen development version, pass both
+`--ergogen-snapshot-url` and `--ergogen-snapshot-version`. This adds a
+`k<KiCad>_e<snapshot version>-<commit>_f<Freerouting>` image, which takes over
+`latest`, `k<KiCad>_latest` and `dev`; `stable` stays on the release. The URL may
+point at a branch: the script resolves it to the branch's current head commit,
+installs that commit, and puts it in the tag.
 
 KiCad 9 builds use the `1.9.1-1_k9.0.7_d13.2` base image because
 `kicad9_auto:latest` currently points at a missing amd64 image upstream.
@@ -97,23 +94,25 @@ You can also provide command-line arguments to the script to override the defaul
 
 For example, to build only KiCad 10 images with a different stable version of Ergogen:
 ```shell
-./create_docker_image.sh --kicad-versions=10 --ergogen-stable-version=4.2.0
+./create_docker_image.sh --kicad-versions=10 --ergogen-stable-version=4.2.1
 ```
 
 ### Manual build
 
-If you want to build a single image manually, you can use the `docker build` command with build arguments. For example, to reproduce `k10_e4.3.0-568d7ae_f2.6.0`:
+If you want to build a single image manually, you can use the `docker build` command with build arguments. For example, to reproduce `k10_e4.3.0_f2.6.0`:
 
 ```shell
 docker build . \
   --build-arg KICAD_VERSION=10 \
-  --build-arg ERGOGEN_VERSION=snapshot \
-  --build-arg ERGOGEN_SNAPSHOT_URL=https://github.com/ceoloide/ergogen#568d7ae684ca914f8d200dd773b7fc26373a546e \
+  --build-arg ERGOGEN_VERSION=4.3.0 \
   --build-arg FREEROUTING_VERSION=2.6.0 \
   -t my-custom-image
 ```
 
 For KiCad 9, also pass `--build-arg KICAD_BASE_TAG=1.9.1-1_k9.0.7_d13.2`.
+
+For an Ergogen development build, set `ERGOGEN_VERSION=snapshot` and pass
+`--build-arg ERGOGEN_SNAPSHOT_URL=<git url>#<commit>`.
 
 To use a Freerouting development build, set `FREEROUTING_VERSION=snapshot`
 and pass either a nightly image with `--build-arg FREEROUTING_SNAPSHOT_IMAGE=ghcr.io/freerouting/freerouting:nightly@sha256:<digest>`

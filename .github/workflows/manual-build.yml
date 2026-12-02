@@ -17,15 +17,15 @@ on:
         required: false
       ergogen-stable-version:
         description: 'Ergogen Stable Version'
-        default: '4.2.1'
+        default: '4.3.0'
         required: false
       ergogen-snapshot-url:
-        description: 'Ergogen Snapshot URL (branches are pinned to their head commit)'
-        default: 'https://github.com/ceoloide/ergogen#v4.3.0'
+        description: 'Ergogen Snapshot URL (empty builds the release only; branches are pinned to their head commit)'
+        default: ''
         required: false
       ergogen-snapshot-version:
-        description: 'Ergogen Snapshot Version (tag label, the commit is appended)'
-        default: '4.3.0'
+        description: 'Ergogen Snapshot Version (tag label, required with a snapshot URL)'
+        default: ''
         required: false
       freerouting-version:
         description: 'Freerouting Version'
